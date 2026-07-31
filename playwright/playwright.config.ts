@@ -13,7 +13,11 @@ export default defineConfig({
   retries: 1,
   forbidOnly: !!process.env.CI,
 
-  reporter: [['html', { outputFolder: 'playwright-report', open: 'never' }], ['list']],
+  reporter: [
+    ['html', { outputFolder: 'playwright-report', open: 'never' }],
+    ['list'],
+    ['json', { outputFile: 'test-results/results.json' }],
+  ],
 
   use: {
     baseURL: BASE_URL,
