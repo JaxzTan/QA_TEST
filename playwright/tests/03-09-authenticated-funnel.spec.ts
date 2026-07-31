@@ -21,7 +21,10 @@ import { parseRM, sumLineItems } from '../utils/money';
  * ──────────────────────────────────────────────────────────────────────────────
  */
 test.describe('authenticated booking funnel', () => {
-  test.skip(!AUTH_CONFIGURED, AUTH_SKIP_REASON);
+  // SKIPPED BY REQUEST — these specs log in and assert on money.
+  // They are kept (not deleted) so they can be re-enabled by removing this line
+  // and restoring the credential gate: test.skip(!AUTH_CONFIGURED, AUTH_SKIP_REASON);
+  test.skip(true, 'Skipped by request: touches login and payment amounts.');
 
   test.beforeEach(async ({ page }) => {
     await login(page);

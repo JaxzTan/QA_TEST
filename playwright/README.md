@@ -20,17 +20,24 @@ npm run test:ui       # interactive UI mode
 npm run report        # open the last HTML report
 ```
 
-## Authenticated specs
+## Skipped: login and money specs
 
-GSC has **no guest booking** — clicking a showtime redirects to `/login`. The ticket,
-seat, booking-info, pricing and checkout specs therefore skip by default. Enable them
-with a **throwaway** account (never a personal one with saved cards):
+By request, everything that logs in or asserts on payment amounts is **skipped**:
 
-```bash
-GSC_MOBILE=1XXXXXXXX GSC_PASSWORD=... npm test
+| Skipped | Where |
+|---|---|
+| Ticket / seat / booking-info / pricing / checkout (9 tests) | `tests/03-09-authenticated-funnel.spec.ts` |
+| `parseRM` / `sumLineItems` unit tests (2 tests) | `tests/00-money.spec.ts` |
+
+The files are retained, not deleted. To re-enable the funnel specs, remove the
+`test.skip(true, ...)` line and restore the credential gate:
+
+```ts
+test.skip(!AUTH_CONFIGURED, AUTH_SKIP_REASON);   // needs GSC_MOBILE + GSC_PASSWORD
 ```
 
-Their selectors are unverified — expect to fix locators on the first authenticated run.
+Note their selectors were never verified — GSC has **no guest booking**, so that DOM
+could not be observed. Expect to fix locators on the first authenticated run.
 Fix the locators; do not weaken the assertions.
 
 ## Safety

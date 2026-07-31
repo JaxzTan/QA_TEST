@@ -63,3 +63,11 @@ Keypoints only. Newest entries appended at the bottom.
   - Unknown movie id *and* unknown route both **silently redirect** to the default movie (id 5099) instead of 404ing.
   - Showtime API 500 → GSC degrades correctly: "Showtimes listing could not be processed right now", navbar/footer intact.
 - **Entry URL auto-redirects** `/showtime-by-movies` → `/showtime-by-movies/{parentCode}/{slug}`.
+
+### Skipping login + money tests
+
+- **Request:** Skip the tests that touch money and login.
+- **Decision:** Marked skipped via `test.skip`, **not deleted** — files retained so they can be re-enabled by removing one line. Deleting would have thrown away unverified-but-written coverage for scenarios 3–7.
+- **Skipped:** all 9 specs in `tests/03-09-authenticated-funnel.spec.ts` (login + tickets + seats + booking info + pricing + checkout), plus the 2 money-helper unit tests (`parseRM`, `sumLineItems`) in `tests/00-money.spec.ts`.
+- **Kept deliberately (flagged to user):** the two login-*wall* negative tests in `08-negative.spec.ts` — they assert that booking requires login and that no guest path exists, without ever logging in. Also kept `00-guard.spec.ts` (payment-gateway blocker), which remains a safety net for any test that navigates.
+- **Result: 28 passed, 11 skipped, 0 failed.**
