@@ -53,7 +53,8 @@ test.describe('cross-cutting negative scenarios', () => {
     await page.route('**/showtimews/**', (r) => r.fulfill({ status: 500, body: '{}' }));
     await page.goto('/showtime-by-movies', { waitUntil: 'domcontentloaded' });
 
-    await expect(page.getByText(/could not be processed|try again/i)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/could not be processed/i)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/try again after/i)).toBeVisible();
     // Chrome must remain usable around the error.
     await expect(page.locator('app-navbar')).toBeVisible();
     expect(await page.locator('.showtime-option-container').count()).toBe(0);

@@ -1089,3 +1089,46 @@ Tasks 1 → 2 are prerequisites for everything. Tasks 3 → 9 follow the funnel 
 | Accidental real purchase | Payment guard blocks all gateway hosts (Task 2) |
 | Flaky waits on an SPA | `networkidle` + role-based locators, never fixed sleeps |
 | Rate limiting / IP block from GSC | `workers: 1`, `retries: 1`, run on demand only — never scheduled |
+
+---
+
+## Execution Outcome (2026-07-31)
+
+Executed on branch `feat/gsc-e2e-suite`. **30 passed, 9 skipped, 0 failed.**
+
+### Blocker: GSC has no guest booking
+
+Clicking any showtime redirects to `/login`; the login page offers no guest path.
+**Tasks 5–9 are unreachable anonymously.** Those specs live in
+`tests/03-09-authenticated-funnel.spec.ts`, gated by `fixtures/auth.ts`, and skip
+unless `GSC_MOBILE` and `GSC_PASSWORD` are set. Their selectors are **unverified** —
+expect to correct locators on the first authenticated run (fix locators, never
+weaken assertions).
+
+### Corrections to this plan's assumptions
+
+| Plan assumed | Reality |
+|---|---|
+| `getByRole('listitem')` for movies | Swiper carousel: `swiper-slide img[alt]` |
+| `getByRole('tab')` for dates | `button.date-option-container` with `id="YYYY-MM-DD"` |
+| 24-hour times `\d{1,2}:\d{2}` | 12-hour `10:00AM` — see `utils/time.ts#parse12h` |
+| `waitUntil: 'networkidle'` | Never settles (ad polling) — use `domcontentloaded` |
+| `**/api/**` for XHR intercept | Real backend is `**/showtimews/**` on `epaymentapi.gsc.com.my` |
+| Native `<select>` for region | Angular Material `mat-select` |
+| `fixtures/flows.ts` funnel helpers | Not built — the funnel stops at the login wall |
+
+### Verified GSC behaviours (pinned as tests)
+
+- Entry URL redirects to `/showtime-by-movies/{parentCode}/{slug}`.
+- Unknown movie id **and** unknown route silently fall back to the default movie
+  rather than returning 404.
+- Showtime API 500 degrades gracefully with an explicit error message.
+
+### Running
+
+```bash
+cd playwright
+npm install && npx playwright install chromium
+npx playwright test                     # 30 pass, 9 skip
+GSC_MOBILE=1XXXXXXXX GSC_PASSWORD=... npx playwright test   # enables Tasks 5-9
+```

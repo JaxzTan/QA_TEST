@@ -45,3 +45,21 @@ Keypoints only. Newest entries appended at the bottom.
 - **Decision:** Only one run allowed in flight at a time (`POST /api/runs` returns `409` if one is active) to preserve the existing "never parallelise, never schedule" constraint on testing the real GSC site.
 - **Decision:** `server/` and `dashboard/` (React + Vite + TS) are self-contained sibling folders with their own `package.json`, matching the existing independence pattern established for `playwright/`. Run history is in-memory only (no persistence) for this first version.
 - **Output:** Full implementation plan written to `docs/superpowers/plans/2026-07-31-test-runner-dashboard.md` (10 tasks, TDD steps with Vitest/Supertest for the server and Vitest/React Testing Library for the dashboard).
+
+### Plan execution — suite built and run
+
+- **Request:** Execute `docs/plan.md`. Executed inline on branch `feat/gsc-e2e-suite`. **Result: 30 passed, 9 skipped, 0 failed.**
+- **BLOCKER (scope change):** GSC has **no guest booking**. Clicking any showtime redirects to `/login`, and the login page offers no guest option. Tasks 5–9 (tickets, seats, booking info, pricing, checkout) are unreachable anonymously.
+  - **Resolution:** those specs were still written, but gated behind `fixtures/auth.ts` — they skip unless `GSC_MOBILE` + `GSC_PASSWORD` are set. Their selectors are **unverified** and will need correction on the first authenticated run.
+- **Plan selectors were wrong** — confirmed against the live DOM and corrected:
+  - Movies are a **Swiper carousel** (`swiper-slide img[alt]`), not `role=listitem`.
+  - Dates are `button.date-option-container` with `id="YYYY-MM-DD"` (stable, directly addressable), not `role=tab`.
+  - Showtimes are `div.showtime-option-container[role=button]` with `.showtime` + `.show-type`.
+  - Times are **12-hour** (`10:00AM`), not 24h — added `utils/time.ts#parse12h`.
+  - UI is **Angular Material** (`mat-select`, `mat-expansion-panel`); cinemas are accordion panels grouped by region.
+- **`networkidle` never settles** on this app (ad/analytics polling) — all navigation uses `domcontentloaded` + explicit locator waits. Nav timeout raised to 60s after real flakes at 30s.
+- **Real backend found:** `https://epaymentapi.gsc.com.my/showtimews/service.asmx/getShowTimesByMovie_ParentChild_V2` (and `getEpaymentMovie_ParentChild`). The original plan's `**/api/**` intercept matched **nothing** — that test was false confidence and was rewritten against `**/showtimews/**`.
+- **Behaviour findings (pinned as tests, not bugs filed):**
+  - Unknown movie id *and* unknown route both **silently redirect** to the default movie (id 5099) instead of 404ing.
+  - Showtime API 500 → GSC degrades correctly: "Showtimes listing could not be processed right now", navbar/footer intact.
+- **Entry URL auto-redirects** `/showtime-by-movies` → `/showtime-by-movies/{parentCode}/{slug}`.
